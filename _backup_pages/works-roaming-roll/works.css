@@ -1,0 +1,67 @@
+/* The works page: a toilet paper roll that travels around the window and lays its paper behind it.
+   Every sheet is a project. works.js sets --p, the size of one sheet. */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* the page itself doesn't scroll: scrolling moves the roll */
+html { scrollbar-gutter: auto; }
+body { display: flex; flex-direction: column; height: 100vh; height: 100svh; overflow: hidden; overscroll-behavior: none; }
+body:has(.foot) { padding-bottom: 0; }
+.bar, .years { flex: none; }
+main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+/* ---------- the years ---------- */
+.years {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 22px;
+    padding: 18px var(--edge) 0;
+    font-size: 15px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+.years a { display: inline-block; padding: 4px 0; text-decoration-thickness: 2px; }
+.years a:nth-child(3n+1) { transform: rotate(-3deg); }
+.years a:nth-child(3n+2) { transform: rotate(4deg); }
+.years a:nth-child(3n) { transform: rotate(-2deg); }
+.years a[aria-current] { color: var(--ink); text-decoration: none; }
+
+/* ---------- the floor the roll travels over ---------- */
+.holder { flex: 1; min-height: 0; position: relative; margin-top: 10px; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.holder.pulling, .holder.pulling * { cursor: grabbing; }
+.floor { position: absolute; inset: 0; filter: drop-shadow(0 0 1px rgba(20, 20, 60, .45)) drop-shadow(2px 4px 5px rgba(20, 20, 60, .2)); }
+
+/* one sheet: a straight or a curved piece of paper, with the project printed upright on it */
+.sheet { position: absolute; top: 0; left: 0; width: var(--p); height: var(--p); pointer-events: none; }
+.sheet svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.sheet a {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: calc(var(--p) * .74);
+    transform: translate(-50%, -50%);
+    pointer-events: auto;
+    text-align: center;
+    text-decoration: none;
+    -webkit-user-drag: none;
+    transition: transform .18s;
+}
+.sheet img { display: block; width: 100%; height: calc(var(--p) * .45); object-fit: cover; filter: var(--pastel); pointer-events: none; }
+.sheet b { display: flex; align-items: center; justify-content: center; height: calc(var(--p) * .18); font: 700 clamp(12px, var(--p) * .068, 19px)/1.1 var(--comic); text-wrap: balance; }
+/* in the curves there is a little less room */
+.sheet.curve a { width: calc(var(--p) * .58); }
+.sheet.curve img { height: calc(var(--p) * .35); }
+.sheet.curve b { font-size: clamp(11px, var(--p) * .06, 17px); }
+.sheet .long { font-size: clamp(10.5px, var(--p) * .056, 16px) !important; }
+.sheet a:hover, .sheet.here a { transform: translate(-50%, -50%) scale(1.12); }
+.sheet a:hover b, .sheet.here b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.sheet.here a { outline: 3px solid var(--blue); outline-offset: 4px; }
+.sheet.torn { transition: transform .42s cubic-bezier(.5, 0, .9, .6), opacity .42s ease-in; opacity: 0; }
+
+.roll { position: absolute; top: 0; left: 0; overflow: visible; z-index: 2; filter: drop-shadow(3px 7px 7px rgba(20, 20, 60, .32)); }
+
+@media (max-width: 720px) {
+    .years { gap: 4px 18px; font-size: 14px; padding-top: 14px; }
+}

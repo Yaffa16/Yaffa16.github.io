@@ -1,0 +1,25 @@
+/* Works page: the projects as rows of large, uncropped pictures. Drawn by works.js from works/projects.js. */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* all, selected, the years */
+.years { display: flex; flex-wrap: wrap; gap: 0 .62em; margin: 0 0 56px -.04em; font-size: clamp(26px, 3.3vw, 46px); font-weight: 500; line-height: 1.22; letter-spacing: -.035em; }
+.years button { padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; color: #949494; cursor: pointer; }
+.years button:hover { color: var(--blue); }
+.years button[aria-pressed="true"] { color: var(--ink); }
+
+/* every picture in a row gets the width its shape needs, so they all end at the same height */
+.row { display: flex; gap: var(--gap); align-items: flex-start; margin-bottom: 52px; }
+.work { flex: var(--r, 1.5) 1 0; min-width: 0; color: var(--ink); text-decoration: none; }
+.row.one .work { flex: none; width: 66%; }
+.work .pic { display: block; aspect-ratio: var(--r, 1.5); background: #f2f2f2; }
+.work img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.work .cap { display: flex; justify-content: space-between; gap: 16px; margin-top: 12px; font-size: 17px; font-weight: 500; line-height: 1.35; }
+.work .yr { font-weight: 400; color: var(--soft); }
+.work:hover .name { color: var(--blue); }
+
+@media (max-width: 720px) {
+    .years { margin-bottom: 36px; }
+    .row { display: block; margin: 0; }
+    .work, .row.one .work { display: block; width: 100%; margin-bottom: 34px; }
+    .work .cap { margin-top: 10px; }
+}

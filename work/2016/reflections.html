@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Reflections — Weird With Code</title>
+    <meta name="theme-color" content="#ffffff">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♥</text></svg>">
+    <link rel="stylesheet" href="../../assets/css/page.css?v=7">
+</head>
+<body>
+    <header class="bar">
+        <a class="home" href="../../">home</a>
+        <nav aria-label="Main">
+            <a href="../../works/" aria-current="page">works</a>
+            <a href="../../work/bio.html">bio</a>
+            <a href="../../work/contact.html">contact</a>
+            <a href="https://www.instagram.com/yaffa16/">instagram</a>
+        </nav>
+    </header>
+
+    <main class="page">
+        <h1>Reflections</h1>
+
+          <p>
+            The piece <em>“Reflections”</em> explores power relationships through the manipulation of angle and time.
+            A rotatable double-sided reflective surface (commonly known as a whiteboard) inherently forces
+            spectators into two disparate experiences.
+          </p>
+
+          <p>
+            It is impossible for one person to see both sides at once. While someone tilts the whiteboard,
+            they can only see the effect on their own experience. They are thus naturally inclined to
+            disregard the experience of “the other” (side).
+          </p>
+
+          <div class="media-container">
+            <video src="Reflections.mp4" controls muted loop></video>
+          </div>
+
+          <h2>System & Setup</h2>
+
+          <p>
+            The piece uses two projectors, two cameras, a whiteboard, an accelerometer,
+            and signal processing to create this interaction opportunity.
+          </p>
+
+          <p>
+            Projectors are directed at each side of the whiteboard, positioned so that a person may
+            stand in front of the board without blocking the light. Two cameras are mounted on top
+            of the whiteboard, pointing in opposite directions.
+          </p>
+
+          <p>
+            An iPhone is affixed to the top of the whiteboard so that the y-axis of its accelerometer
+            corresponds to the tilt of the board. Camera feeds and accelerometer data are processed
+            using Max/MSP/Jitter, with images mapped through Millumin.
+          </p>
+
+          <p>
+            Within Max, an operator can switch between different “recipes” that dictate how
+            inputs are mixed into outputs.
+          </p>
+
+          <h2>Interaction Recipes</h2>
+
+          <p>
+            One recipe uses the tilt of the board to control playback of recorded video.
+            This mode begins with a recording period in which people move in front of the cameras.
+          </p>
+
+          <p>
+            During playback, the tilt controls the temporal position of the playhead,
+            allowing the interactor to move forward and backward through recorded frames,
+            either one frame at a time or rapidly.
+          </p>
+
+          <p>
+            A second recipe layers live video with delayed video, creating a double image.
+            The tilt of the whiteboard determines how delayed the second image appears.
+          </p>
+
+          <h2>Getting Here</h2>
+
+          <p>
+            Before the first workday, we discussed various ideas — including projecting on a mirror ball —
+            but nothing fully resonated. Once we began working together, we quickly landed on the idea
+            of projecting on two sides of a whiteboard.
+          </p>
+
+          <p>
+            The fact that only one side of the whiteboard could be seen at a time led to discussions
+            around privilege and the physical relationship between interactors and the angle of the board.
+            While we initially considered using found footage, we settled on live camera feeds
+            for their generative and performative qualities.
+          </p>
+
+          <p>
+            After experimenting with the basic setup, we realized the potential of capturing data
+            about the tilt of the whiteboard. Since smartphones contain numerous sensors,
+            we chose to use an iPhone’s accelerometer to interpret the board’s angle.
+          </p>
+
+          <p>
+            With this data, we brainstormed different methods of mixing inputs,
+            eventually landing on the idea of navigating recorded video using tilt.
+          </p>
+
+          <p>
+            We then began building a Max patch and enhanced the setup with directional lighting
+            and the iPhone integration. Over two working sessions, we observed how projected light
+            bounced off the whiteboard, casting murky figures onto the surrounding architecture.
+          </p>
+
+          <p>
+            Recognizing this as a powerful visual effect, we incorporated it into the core of the piece.
+            A false wall was added so both sides of the installation could experience this reflection.
+          </p>
+
+          <p>
+            We refined our recipes, including one that composites a current frame with a past frame
+            to form a double image. With all components — laptop, projectors, cameras, Millumin,
+            Syphon, and Max — fully integrated, we shared the completed work with our class.
+          </p>
+        <p class="back"><a href="../../works/"><b class="b3">!</b><b class="b2">!</b><b class="b1">!</b> all works</a></p>
+    </main>
+
+    <footer class="foot">
+        <div class="motto"><span>jiyo</span><span>·</span><span>aur</span><span>·</span><span>jeene</span><span>·</span><span>do</span></div>
+        <nav class="extras" aria-label="More">
+            <a href="../../extras/cv.html">cv</a>
+            <a href="../../extras/blog.html">blog</a>
+            <a href="../../extras/press.html">press</a>
+        </nav>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,118 @@
+:root {
+    --paper: #fff;
+    --ink: #000;
+    --blue: #00f;
+    --edge: 32px;
+}
+@media (max-width: 720px) { :root { --edge: 20px; } }
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+    height: 100%;
+    overflow: hidden;
+    background: var(--paper);
+    font-family: Helvetica, Arial, sans-serif;
+}
+
+.stage {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    padding: 20px 20px 60px;
+}
+
+svg { display: block; flex: none; }
+svg.wide   { width: min(1400px, calc(100vw - 40px)); aspect-ratio: 1400 / 560; }
+svg.narrow { display: none; width: min(calc(100vw - 24px), calc((100dvh - 90px) * 400 / 720)); aspect-ratio: 400 / 720; }
+
+@media (max-width: 759px), (max-width: 1023px) and (orientation: portrait) {
+    svg.wide { display: none; }
+    svg.narrow { display: block; }
+    .narrow text { font-size: 24px; }
+}
+
+text {
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.link {
+    fill: var(--blue);
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-decoration-skip-ink: none;
+}
+a:hover .link { text-decoration: none; }
+
+.about { fill: var(--ink); }
+a:hover .weird { text-decoration: underline; text-decoration-thickness: 3px; text-decoration-skip-ink: none; }
+
+.b1 { animation: blink1 .8s step-end infinite; }
+.b2 { animation: blink2 .8s step-end infinite; }
+.b3 { animation: blink3 .8s step-end infinite; }
+@keyframes blink1 { 0% {opacity:1} 16.66% {opacity:0} 66.66% {opacity:1} }
+@keyframes blink2 { 0% {opacity:1} 33.33% {opacity:0} 83.33% {opacity:1} }
+@keyframes blink3 { 0% {opacity:1} 50% {opacity:0} }
+
+/* bottom corners: exactly where the footer is on every other page (see page.css) */
+.motto {
+    position: absolute;
+    left: var(--edge);
+    bottom: 22px;
+    display: flex;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    text-transform: uppercase;
+}
+.motto, .extras { line-height: 1.55; }
+.motto span:nth-child(odd) { transform: rotate(-4deg); }
+.motto span:nth-child(4n+1) { transform: rotate(5deg); }
+
+.extras {
+    position: absolute;
+    right: calc(var(--edge) - 6px);
+    bottom: 10px;
+    width: 160px;
+    height: 60px;
+    font-family: "Comic Sans MS", "Comic Sans", "Chalkboard SE", "Chalkboard", "Marker Felt", cursive;
+    font-size: 12px;
+}
+.extras a {
+    position: absolute;
+    color: var(--blue);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    white-space: nowrap;
+}
+.extras a:hover { text-decoration: none; animation: cycle .3s step-end infinite; }
+.extras a:nth-child(1) { right: 100px; bottom: 22px; transform: rotate(-16deg); }
+.extras a:nth-child(2) { right: 52px;  bottom: 6px; }
+.extras a:nth-child(3) { right: 6px;   bottom: 24px; transform: rotate(8deg); }
+@keyframes cycle {
+    0%   { color: #f00; }
+    33%  { color: #ff0; }
+    66%  { color: #00f; }
+}
+
+/* the canvas takes over when JavaScript runs */
+canvas {
+    display: none;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 10;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+}
+html.js svg, html.js .motto, html.js .extras { visibility: hidden; }
+body.physics canvas { display: block; }

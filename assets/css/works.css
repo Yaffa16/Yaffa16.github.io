@@ -1,0 +1,37 @@
+/* The works page: one big toilet paper roll seen from the side. Every sheet is a project. */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* the page is as long as the paper that has come off the roll (works.js) */
+body:has(.foot) { padding-bottom: 0; }
+
+/* ---------- the years ---------- */
+.years {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 22px;
+    padding: 18px var(--edge) 0;
+    font-size: 15px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+.years a { display: inline-block; padding: 4px 0; text-decoration-thickness: 2px; }
+.years a:nth-child(3n+1) { transform: rotate(-3deg); }
+.years a:nth-child(3n+2) { transform: rotate(4deg); }
+.years a:nth-child(3n) { transform: rotate(-2deg); }
+.years a[aria-current] { color: var(--ink); text-decoration: none; }
+
+/* ---------- the roll: drawn by works.js, with a real link lying on every sheet ---------- */
+.holder { position: relative; margin-top: 14px; background: var(--paper); overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+.holder.pulling, .holder.pulling * { cursor: grabbing; }
+.roll { position: absolute; top: 0; left: 0; width: 100%; }
+.links a { position: absolute; top: 0; left: 0; transform-origin: 0 0; -webkit-user-drag: none; -webkit-tap-highlight-color: transparent; }
+
+@media (max-width: 720px) {
+    .years { gap: 4px 18px; font-size: 14px; padding-top: 14px; }
+}
+
+/* ---------- the line on top ---------- */
+.intro { margin: 0 auto; padding: 46px var(--edge) 0; font: 700 clamp(19px, 2.1vw, 30px)/1.3 var(--comic); color: var(--blue); text-align: center; text-wrap: balance; }

@@ -1,0 +1,41 @@
+/* The works page: one endless toilet paper roll that piles up at the bottom. */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- the line on top ---------- */
+.intro {
+    margin: 0 auto;
+    padding: 18px var(--edge) 0;
+    font: 700 clamp(19px, 2.1vw, 30px)/1.3 var(--comic);
+    color: var(--blue);
+    text-align: center;
+    text-wrap: balance;
+}
+
+/* everything fits in the window; scrolling pulls the paper */
+html { scrollbar-gutter: auto; }
+body { overflow: hidden; overscroll-behavior: none; }
+body:has(.foot) { padding-bottom: 0; }
+
+/* ---------- the roll and the pile: drawn by works.js, with a real link on every hanging print ---------- */
+.holder { position: relative; margin-top: 8px; overflow: hidden; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.holder.on { cursor: pointer; }
+.holder.pulling, .holder.pulling * { cursor: grabbing; }
+.roll { position: fixed; top: 0; left: 0; pointer-events: none; }
+.links a { position: absolute; top: 0; left: 0; -webkit-user-drag: none; -webkit-tap-highlight-color: transparent; }
+/* the name of the print you point at in the pile */
+.tag { position: absolute; top: 0; left: 0; padding: 4px 10px 5px; background: var(--blue); color: #fff; font: 700 15px/1.2 var(--comic); white-space: nowrap; pointer-events: none; }
+.tag[hidden] { display: none; }
+
+/* ---------- the years ---------- */
+.years {
+    position: absolute;
+    display: grid;
+    gap: 5px;
+    font: 700 15px/1.35 var(--comic);
+    cursor: default;
+}
+.years a[aria-current] { color: var(--ink); text-decoration: none; }
+@media (max-width: 640px) {
+    .years { font-size: 13px; gap: 3px; }
+    .years a:first-child { width: min-content; }
+}

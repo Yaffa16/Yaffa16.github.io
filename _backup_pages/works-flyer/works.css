@@ -1,0 +1,163 @@
+/* The works page: one tear-off flyer per year. Every strip is a project;
+   the picture at the top is the project whose strip you point at.
+   Change the colour of the paper here: */
+:root {
+    --flyer: #f6f6f6;       /* the grey note paper */
+    --print: var(--blue);   /* the writing on it */
+}
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.wall {
+    /* as wide as fits, so that the flyer and the years below it fill one screen */
+    --w: clamp(380px, min(100vw - 2 * var(--edge), (100svh - 250px) * 1.16), 820px);
+    padding: 26px 0 0;
+}
+
+/* ---------- the flyer ---------- */
+.flyer {
+    position: relative;
+    width: var(--w);
+    margin: 0 auto;
+    transform: rotate(-.7deg);
+    color: var(--print);
+    filter: drop-shadow(0 1px 1px rgba(20, 20, 60, .3)) drop-shadow(5px 12px 12px rgba(20, 20, 60, .22));
+}
+.sheet, .strip, .stub::after {
+    background: var(--flyer) url(../img/paper.jpg) 0 0 / 420px;
+    background-blend-mode: multiply;
+}
+.sheet {
+    position: relative;
+    z-index: 1;
+    padding: calc(var(--w) * .045) calc(var(--w) * .045) 0;
+}
+/* soft light and shade, as on paper that has been folded; gone at the bottom, where the strips go on */
+.sheet::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(60% 40% at 18% 30%, rgba(20, 20, 60, .08), transparent),
+        radial-gradient(50% 45% at 75% 12%, rgba(255, 255, 255, .5), transparent),
+        linear-gradient(112deg, rgba(255, 255, 255, .4), transparent 34%, rgba(20, 20, 60, .06) 62%, rgba(255, 255, 255, .25) 80%, rgba(20, 20, 60, .07));
+    -webkit-mask: linear-gradient(#000 70%, transparent);
+    mask: linear-gradient(#000 70%, transparent);
+}
+.show { display: block; color: inherit; text-decoration: none; }
+.pic { position: relative; z-index: 1; display: block; height: calc(var(--w) * .41); overflow: hidden; background: rgba(20, 20, 60, .08); }
+.pic img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: var(--pastel);
+    opacity: 0;
+    transition: opacity .18s;
+}
+.pic img.on { opacity: 1; }
+.name {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: calc(var(--w) * .125);
+    font: 700 calc(var(--w) * .046)/1.1 var(--comic);
+    text-align: center;
+    text-wrap: balance;
+}
+.show:hover .name span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+
+/* ---------- the strips ---------- */
+.strips { display: flex; height: calc(var(--w) * .31); margin-top: -2px; }
+.strip, .stub { position: relative; flex: 1 1 0; min-width: 0; }
+.strip {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;       /* the names start at the bottom, as on the real ones */
+    writing-mode: vertical-rl;
+    color: var(--print);
+    text-decoration: none;
+    font: 400 clamp(14px, var(--w) * .0245, 19px)/1.15 var(--comic);
+    background-position: var(--at) 100%;
+    clip-path: polygon(0 0, 100% 0, 100% 80%, calc(100% - 2px) 100%, 1px 99.3%, 0 80%);
+    transform-origin: 50% 0;
+    transform: rotate(var(--lean));
+    transition: transform .22s;
+    touch-action: manipulation;
+}
+/* the paper bends a little where the strip hangs free */
+.strip::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(90deg, rgba(20, 20, 60, .13), transparent 16%, transparent 78%, rgba(255, 255, 255, .6)),
+        linear-gradient(transparent 20%, rgba(20, 20, 60, .07) 42%, rgba(255, 255, 255, .4) 70%, rgba(20, 20, 60, .06));
+    -webkit-mask: linear-gradient(transparent 4%, #000 34%);
+    mask: linear-gradient(transparent 4%, #000 34%);
+}
+/* the cut between two strips */
+.strip + .strip::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 13%;
+    bottom: 7%;
+    width: 2.5px;
+    background: #23233a;
+    clip-path: polygon(0 0, 60% 0, 100% 45%, 70% 100%, 0 100%);
+}
+.strip span {
+    position: relative;
+    max-height: 100%;
+    padding: 14px 0 12px;
+    transform: rotate(180deg);
+    text-wrap: balance;
+}
+.strip.on { font-weight: 700; }
+.strip.on span { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+.strip:hover { transform: rotate(calc(var(--lean) * -1.6)) translateY(3px); }
+.strip:focus-visible { outline: none; }
+.strip:focus-visible::before { box-shadow: inset 0 0 0 3px var(--blue); }
+
+/* torn off: the strip drops, then its page opens */
+.strip.torn { animation: tear .5s cubic-bezier(.5, 0, .9, .6) forwards; pointer-events: none; }
+@keyframes tear {
+    18% { transform: rotate(var(--lean)) translateY(9px); opacity: 1; }
+    100% { transform: rotate(var(--spin)) translate(var(--drift), 75vh); opacity: 1; }
+}
+
+/* strips somebody already took: a ragged edge with the pale inside of the paper showing */
+.stub { height: 26px; }
+.stub::before, .stub::after { content: ""; position: absolute; inset: 0; clip-path: var(--rip); }
+.stub::before { background: #fff; transform: translateY(2.5px); }
+
+/* ---------- the years ---------- */
+.years {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 22px;
+    max-width: 900px;
+    margin: 30px auto 0;
+    padding: 0 var(--edge);
+    font-size: 15px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+.years a { display: inline-block; padding: 4px 0; text-decoration-thickness: 2px; }
+.years a:nth-child(3n+1) { transform: rotate(-3deg); }
+.years a:nth-child(3n+2) { transform: rotate(4deg); }
+.years a:nth-child(3n) { transform: rotate(-2deg); }
+.years a[aria-current] { color: var(--ink); text-decoration: none; }
+
+@media (max-width: 720px) {
+    .wall { --w: min(100vw - 2 * var(--edge), 460px); padding-top: 22px; }
+    .pic { height: calc(var(--w) * .58); }
+    .name { height: 62px; font-size: 21px; }
+    .strips { height: 212px; }
+    .strip { font-size: 14px; }
+    .years { gap: 6px 18px; margin-top: 26px; }
+}

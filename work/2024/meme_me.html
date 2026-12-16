@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Meme Me — Weird With Code</title>
+    <meta name="theme-color" content="#ffffff">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♥</text></svg>">
+    <link rel="stylesheet" href="../../assets/css/page.css?v=7">
+</head>
+<body>
+    <header class="bar">
+        <a class="home" href="../../">home</a>
+        <nav aria-label="Main">
+            <a href="../../works/" aria-current="page">works</a>
+            <a href="../../work/bio.html">bio</a>
+            <a href="../../work/contact.html">contact</a>
+            <a href="https://www.instagram.com/yaffa16/">instagram</a>
+        </nav>
+    </header>
+
+    <main class="page">
+        <h1>Meme Me</h1>
+
+          <p><strong>ZKM, Kamuna, 2024</strong></p>
+
+        <p>
+          <a href="https://memes.meme-me.hertz-lab.zkm.de/" target="_blank">Meme Me</a> is a playful yet critical installation that blurs the line between automated image recognition and internet culture. The work explores how artificial intelligence interprets visual content and repackages it into the internet’s most potent form of commentary: memes. Meme Me takes this mundane visual material and feeds it through a chain of AI perception and language generation, ultimately producing a meme that is both absurd and unsettlingly accurate.
+        </p>
+
+          <h2>How It Works</h2>
+          <p>The process is deceptively simple:</p>
+          <ul>
+            <li><strong>Visual Analysis</strong> — a background removal algorithm chooses 1 from many backgrounds that are chosen according to a theme.</li>
+            <li><strong>Screenshot Capture</strong> —the person presses a button and a 3 second countdown timer apprears on screen</li>
+            <li><strong>Visual Analysis</strong> — image is analyzed using a multimodal vision-language model. It looks for people, background, expressions and overall image context.</li>
+            <li><strong>Text Generation</strong> — the description fron the visual analysis is input into the text generation model (llama3) the model crafts short, meme-typical captions.</li>
+            <li><strong>Meme Creation</strong> — OpenCV overlays text on the original image in classic meme format.</li>
+          </ul>
+          <p>Each step combines machine vision, natural language generation, and code to co‑create memes with both humor and unsettling accuracy. People can download or request to delete their images <a href="https://memes.meme-me.hertz-lab.zkm.de/" target="_blank">here.</a> </p>
+
+          <div class="media-container">
+            <img src="meme_1.jpg" alt="Meme Image 1">
+            <img src="meme_2.jpg" alt="Meme Image 2">
+          </div>
+        <p class="back"><a href="../../works/"><b class="b3">!</b><b class="b2">!</b><b class="b1">!</b> all works</a></p>
+    </main>
+
+    <footer class="foot">
+        <div class="motto"><span>jiyo</span><span>·</span><span>aur</span><span>·</span><span>jeene</span><span>·</span><span>do</span></div>
+        <nav class="extras" aria-label="More">
+            <a href="../../extras/cv.html">cv</a>
+            <a href="../../extras/blog.html">blog</a>
+            <a href="../../extras/press.html">press</a>
+        </nav>
+    </footer>
+</body>
+</html>

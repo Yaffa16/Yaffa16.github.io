@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Flatware, Hardware, Software, Wetware — Weird With Code</title>
+    <meta name="theme-color" content="#ffffff">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♥</text></svg>">
+    <link rel="stylesheet" href="../../assets/css/page.css?v=7">
+</head>
+<body>
+    <header class="bar">
+        <a class="home" href="../../">home</a>
+        <nav aria-label="Main">
+            <a href="../../works/" aria-current="page">works</a>
+            <a href="../../work/bio.html">bio</a>
+            <a href="../../work/contact.html">contact</a>
+            <a href="https://www.instagram.com/yaffa16/">instagram</a>
+        </nav>
+    </header>
+
+    <main class="page">
+        <h1>Flatware, Hardware, Software, Wetware</h1>
+          <p><strong>An Interactive Installation Exploring AI, Perception, and Institutional Truth</strong><br>
+          Exhibited as part of <a href="https://zkm.de/en/exhibition/2024/05/ai-tell-you-you-tell-me" target="_blank">(A)I Tell You, You Tell Me at ZKM | Center for Art and Media</a><br>
+          Developed in collaboration with Alistair Hudson, Bernd Lintermann, Dan Wilcox and Tina Lorenz,.
+          </p>
+
+          <div>
+          <video src="Flatware_Hardware_Software_Wetware.mp4" controls autoplay muted loop playsinline>
+              Your browser does not support the video tag.
+          </video>
+        </div>
+
+          <p>Flatware, Hardware, Software, Wetware is an interactive media installation that questions the authority of interpretation in art. As museums and cultural institutions increasingly adopt algorithmic tools to describe and organize their collections, this work confronts a central question:
+           <em>Who owns the truth when artificial intelligence becomes the voice of meaning?</em>
+          </p>
+
+          <h2>Concept</h2>
+          <p>A selection of original artworks from the ZKM collection hang on the walls, each accompanied by a small Raspberry Pi-powered screen. Instead of fixed museum labels, these screens display AI-generated interpretations ,uniquely generated for each visitor.</p>
+
+          <p>Here’s how it works:</p>
+          <ul>
+            <li>Visitors receive an RFID tag and go to an interaction station, where they answer a series of philosophical, aesthetic, and emotional questions. Based on these inputs, the system assigns one of 16 conceptual themes, such as satire, shakesperean English, emojis, or love letters.</li>
+            <li>Behind the scenes, an AI vision model analyzes each artwork and produces a description that aligns with the selected theme : transforming the institutional voice into something personal and often unreliable.</li>
+            <li>Every visitor receives a unique exhibition experience. The same artwork may be interpreted one way as a symbol of ecological collapse, and another as a product of digital alienation—depending on the viewer’s input. All interpretations are technically sound, yet philosophically absurd, reflecting on the mutability of narrative in the age of AI.</li>
+          </ul>
+
+          <h2>Technical Write-Up</h2>
+          <p>AI System and Development by Yasha Jain</p>
+
+          <h3>Computer Vision & Generative Models:</h3>
+          <p>Custom-trained vision models to interpret and extract semantic features from artworks. The text generted from each artwork was then used by a locally trained AI to generate a text descripton of the artwork for one of 16 themes.</p>
+          <p>The AI-generated text output system was developed by fine-tuned language models on ollama, and hosted locally on the Hertzlab AI server. </p>
+
+          <h3>Realtime Experience:</h3>
+          <p>All content is generated live based on user presence and interaction</p>
+          <p>Each session is ephemeral, reinforcing the idea that interpretation is never fixed and truth is always contextual</p>
+
+          <h2>Context</h2>
+          <p>Flatware, Hardware, Software, Wetware explores the consequences of turning interpretive power over to machines—particularly in institutions trusted as custodians of cultural knowledge.</p>
+
+          <p>By having a machine mediate meaning, the installation reveals how truth can be personalized, distorted, and re-authored by algorithmic systems that reflect our own inputs and assumptions back to us. At its core, it poses the provocative question:</p>
+
+          <p>What happens when institutions, the supposed bearers of truth, rely on artificial intelligence to speak for them?</p>
+
+          <p>The work turns viewers into co-authors of meaning, inviting them to interrogate the very systems that shape their understanding of culture, art, and information.</p>
+        <p class="back"><a href="../../works/"><b class="b3">!</b><b class="b2">!</b><b class="b1">!</b> all works</a></p>
+    </main>
+
+    <footer class="foot">
+        <div class="motto"><span>jiyo</span><span>·</span><span>aur</span><span>·</span><span>jeene</span><span>·</span><span>do</span></div>
+        <nav class="extras" aria-label="More">
+            <a href="../../extras/cv.html">cv</a>
+            <a href="../../extras/blog.html">blog</a>
+            <a href="../../extras/press.html">press</a>
+        </nav>
+    </footer>
+</body>
+</html>

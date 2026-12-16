@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Choices for the works page</title>
+<link rel="stylesheet" href="../assets/css/page.css?v=7">
+<style>
+body { padding: 30px 20px 80px; }
+.c { max-width: 1000px; margin: 0 auto 90px; }
+.c > h2 { font-size: 20px; text-transform: none; margin-bottom: 4px; }
+.c > p { margin-bottom: 26px; }
+.paper { background: #f6f6f6 url(../assets/img/paper.jpg) 0 0 / 420px; background-blend-mode: multiply; }
+img { display: block; width: 100%; object-fit: cover; filter: var(--pastel); }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+/* A */
+iframe { display: block; width: 100%; height: 720px; }
+
+/* B: pad */
+.pad { position: relative; width: min(440px, 100%); height: 480px; margin: 0 auto; }
+.pad .leaf { position: absolute; inset: 0; padding: 40px 24px 0; box-shadow: 0 2px 5px rgba(20,20,60,.2); transform-origin: 50% 0; transition: transform .6s cubic-bezier(.5,0,.8,.6), opacity .6s; cursor: pointer; }
+.pad .leaf::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 18px; background: var(--blue); }
+.pad .leaf::after { content: ""; position: absolute; left: 0; right: 0; top: 24px; border-top: 2px dotted #b5b5c8; }
+.pad img { height: 270px; }
+.pad b { display: block; margin-top: 22px; font: 700 28px/1.15 var(--comic); color: var(--blue); }
+.pad small { position: absolute; left: 24px; bottom: 18px; font: 400 15px var(--comic); color: var(--blue); }
+.pad .gone { transform: translate(60px, 560px) rotate(24deg); opacity: 0; pointer-events: none; }
+
+/* C: receipt */
+.receipt { width: min(360px, 100%); margin: 0 auto; padding: 26px 24px 46px; font: 15px/1.5 "Courier New", Courier, monospace; filter: drop-shadow(3px 8px 9px rgba(20,20,60,.25)); clip-path: polygon(var(--zig)); }
+.rwrap { filter: drop-shadow(3px 8px 9px rgba(20,20,60,.25)); }
+.receipt img { height: 200px; margin-bottom: 16px; }
+.receipt .t { text-align: center; font-weight: 700; }
+.receipt hr { margin: 12px 0; border-top: 2px dashed #777; }
+.receipt button { display: flex; justify-content: space-between; gap: 14px; width: 100%; padding: 4px 0; text-align: left; color: var(--blue); }
+.receipt button.on { font-weight: 700; background: var(--blue); color: #fff; box-shadow: 0 0 0 4px var(--blue); }
+
+/* D: big names */
+.big img { height: min(46vw, 360px); margin-bottom: 22px; }
+.big button { display: inline; padding: 0; margin-right: .35em; font: 700 clamp(25px, 4.6vw, 50px)/1.22 var(--helv); letter-spacing: -.02em; text-align: left; color: var(--blue); }
+.big button.on { color: #000; }
+</style>
+</head>
+<body>
+<section class="c"><h2>A. Orange flyer</h2><p>The flyer you have now, in the orange of your picture.</p><iframe src="index.html?orange" title="Orange flyer"></iframe></section>
+<section class="c"><h2>B. Notepad</h2><p>One project per page. Click the page: it tears off and the next project is under it.</p><div class="pad"></div></section>
+<section class="c"><h2>C. Receipt</h2><p>The projects are printed like a shopping receipt. Point at a line and its picture shows at the top.</p><div class="rwrap"><div class="receipt paper"></div></div></section>
+<section class="c"><h2>D. Big names</h2><p>Only large names and one picture, no paper. Point at a name and its picture shows at the top.</p><div class="big"></div></section>
+<script src="projects.js?v=3"></script>
+<script>
+const P = PROJECTS.filter((p) => p.year === 2025), pic = (p) => `../assets/wide/${p.file}.jpg`;
+const el = (t, x, c) => { const e = document.createElement(t); if (x) e.textContent = x; if (c) e.className = c; return e; };
+const frame = document.querySelector('iframe');
+const tint = () => { const r = frame.contentDocument.documentElement.style; r.setProperty('--flyer', '#ff6a2b'); r.setProperty('--print', '#2b2320'); };
+frame.addEventListener('load', tint); if (frame.contentDocument?.readyState === 'complete') tint();
+
+const pad = document.querySelector('.pad');
+const leaves = P.map((p, i) => { const d = el('div', '', 'leaf paper'), m = el('img'); m.src = pic(p); m.alt = ''; d.append(m, el('b', p.title), el('small', `2025, ${i + 1} of ${P.length}`)); d.style.zIndex = P.length - i; d.onclick = () => { d.classList.add('gone'); if (i === P.length - 1) setTimeout(() => leaves.forEach((l) => l.classList.remove('gone')), 700); }; return d; });
+pad.append(...leaves);
+
+const list = (box, img, make) => { const all = P.map((p) => { const b = make(p); b.onmouseenter = b.onclick = b.onfocus = () => { img.src = pic(p); all.forEach((o) => o.classList.toggle('on', o === b)); }; return b; }); box.append(...all); all[0].onclick(); };
+const r = document.querySelector('.receipt'), ri = el('img'); ri.alt = '';
+const z = ['0 0', '100% 0']; for (let k = 0; k <= 30; k++) z.push(`${100 - k * 100 / 30}% calc(100% - ${k % 2 ? 0 : 9}px)`); r.style.setProperty('--zig', z.join(','));
+r.append(ri, el('div', 'WEIRD WITH CODE', 't'), el('div', '2025', 't'), el('hr'));
+const items = el('div'); r.append(items); list(items, ri, (p) => { const b = el('button'); b.append(el('span', p.title), el('span', 'x1')); return b; });
+r.append(el('hr'), el('div', `${P.length} WORKS`, 't'), el('div', 'JIYO AUR JEENE DO', 't'));
+const g = document.querySelector('.big'), gi = el('img'); gi.alt = ''; g.append(gi); list(g, gi, (p) => el('button', p.title + (p === P.at(-1) ? '' : ',')));
+</script>
+</body>
+</html>
