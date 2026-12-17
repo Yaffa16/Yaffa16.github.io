@@ -166,8 +166,6 @@
             friction:    heavy ? 0.4 : 0.15,
             frictionAir: heavy ? 0.01 : 0.004,
             density:     heavy ? 0.0025 : 0.001,
-            // the words still on the page are print, not objects: a word that lets go falls past them instead of being shoved around by the ones it overlaps
-            collisionFilter: { category: 0x0002, mask: 0xFFFD },
         });
         b.thing = t;
         Body.setStatic(b, true);
@@ -182,11 +180,34 @@
     const release = (b, push) => {
         if (!frozen.has(b)) return;
         frozen.delete(b);
-        b.collisionFilter.category = 0x0001;            // from now on it is a real thing: the floor, the walls and the other fallen words stop it
+        Matter.Query.collides(b, [...frozen].filter((o) => o !== b)).forEach((c) => {   // already lying over words that hang: it goes through those
+            const o = c.bodyA === b ? c.bodyB : c.bodyA;
+            through.add(b.id < o.id ? `${b.id}:${o.id}` : `${o.id}:${b.id}`);
+        });
         Body.setStatic(b, false);
         Body.setVelocity(b, push || { x: 0, y: 0 });
         Body.setAngularVelocity(b, push ? rand(-0.07, 0.07) : 0);
     };
+
+    // ---------- knocking ----------
+    // A word that lands on a word still hanging there knocks it loose, and that one falls too.
+    // (A word that is overlapping a neighbour at the moment it lets go passes through that one, so nothing is shoved around when it starts to fall.)
+    const knockable = (b) => frozen.has(b) && (b.thing.kind === 'word' || b.thing.kind === 'blink');
+    const through = new Set();                                      // pairs that were already overlapping when the word let go
+    const knocked = [];
+    const pairKey = (p) => `${p.bodyA.id}:${p.bodyB.id}`;
+    const onTouch = (ev) => ev.pairs.forEach((p) => {
+        const A = p.bodyA.parent, B = p.bodyB.parent;
+        const still = frozen.has(A) ? A : frozen.has(B) ? B : null;
+        if (!still) return;
+        const mover = still === A ? B : A;
+        if (mover.isStatic || frozen.has(mover)) return;           // the walls, or two words that are both still hanging
+        const k = pairKey(p);
+        if (through.has(k)) { p.isSensor = true; return; }
+        if (ev.name === 'collisionStart' && knockable(still) && !knocked.some((x) => x[0] === still)) knocked.push([still, mover]);
+    });
+    Events.on(engine, 'collisionStart collisionActive', onTouch);
+    Events.on(engine, 'collisionEnd', (ev) => ev.pairs.forEach((p) => through.delete(pairKey(p))));
 
     // ---------- pointer ----------
     const mouse = Mouse.create(canvas);
@@ -340,6 +361,10 @@
         last = now;
         Engine.update(engine, STEP);
         keepIn();
+        while (knocked.length) {                                      // what has been hit lets go, and takes a little of the hit with it
+            const [still, mover] = knocked.pop();
+            if (frozen.has(still)) release(still, { x: mover.velocity.x * 0.35, y: Math.max(0, mover.velocity.y) * 0.2 });
+        }
 
         ctx.fillStyle = PAPER;
         ctx.fillRect(0, 0, W, H);
