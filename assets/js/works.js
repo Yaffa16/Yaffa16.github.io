@@ -553,6 +553,11 @@
     const short = () => target < (gone + 3) * H;
     const turns = (d, roll) => (d < 0 ? scrollY <= 1 && (roll || room() <= 2) : short() || roll);
     let turning = false, began = false, wheeled = -1e9;
+    // force: how fast the pull is. Slow scrolling moves the paper exactly as far as you scroll; the harder and faster
+    // you pull, the more the roll turns (up to about four times as far), and a hard pull keeps it spinning for a while
+    const pulled = [];                                                      // [time, distance] of the last wheel events
+    let kick = 0;                                                           // the speed it goes on at after a hard pull
+    const force = (rate) => (calm ? 1 : 1 + clamp((rate - 0.6) * 0.6, 0, 3));
     addEventListener('wheel', (e) => {
         if (e.ctrlKey || !e.deltaY) return;                                 // pinch to zoom
         const d = e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? view : 1);
@@ -564,7 +569,12 @@
         if (torn) return;
         if (!turning) { scrollBy(0, d); return; }
         speed = 0; ease = 0.15;
-        target += d;
+        while (pulled.length && e.timeStamp - pulled[0][0] > 140) pulled.shift();
+        pulled.push([e.timeStamp, Math.abs(d)]);
+        const rate = pulled.reduce((sum, p) => sum + p[1], 0) / 140;        // px per ms over the last moments
+        const more = d * force(rate);
+        target += clamp(more, -H * 6, H * 6);
+        kick = !calm && rate > 1.2 ? clamp(Math.sign(d) * rate * force(rate) * 0.4, -4, 4) : 0;
     }, { passive: false });
     holder.addEventListener('dragstart', (e) => e.preventDefault());
     holder.addEventListener('pointerdown', (e) => {
@@ -592,8 +602,9 @@
         if (!dragged) { dragged = true; holder.classList.add('pulling'); }
         const d = e.clientY - grip.y, dt = Math.max(1, e.timeStamp - grip.t);
         grip.y = e.clientY; grip.t = e.timeStamp;
-        target = Math.max(least(), target + d); ease = 0.04;
-        speed = clamp(speed * 0.6 + (d / dt) * 0.4, -2.4, 2.4);             // px per ms
+        const more = d * (calm ? 1 : force(Math.abs(d) / dt));              // a hard, fast pull turns it further than the finger moved
+        target = Math.max(least(), target + clamp(more, -H * 6, H * 6)); ease = 0.04;
+        speed = clamp(speed * 0.6 + (more / dt) * 0.4, -5, 5);              // px per ms
     });
     holder.addEventListener('touchmove', (e) => { if (grip && (grip.pulls || grip.tears) && e.cancelable) e.preventDefault(); }, { passive: false });
     const letGo = (e) => {
@@ -618,9 +629,10 @@
         const dt = clamp(now - last, 0, 50);
         last = now;
         const sec = Math.max(0.001, dt / 1000);
+        if (kick && now - wheeled > 90) { speed = kick; kick = 0; }         // the wheel has stopped: a hard spin rolls on
         if (!grip && speed) {
             target += speed * dt;                                           // it rolls on for a while after a pull
-            speed *= Math.exp(-dt / 700);
+            speed *= Math.exp(-dt / (700 + 600 * clamp(Math.abs(speed) / 3, 0, 1)));   // the harder the pull, the longer it rolls
             if (Math.abs(speed) < 0.005) speed = 0;
         }
         if (target < least()) { target = least(); speed = 0; }
