@@ -388,15 +388,21 @@
     const speckle = c.createPattern(grain, 'repeat');
 
     // ---------- the tear ----------
-    const tear = (n, w, hand) => {
+    const tear = (n, w, hand, auto) => {
         // coming back from the project shows the same sheet again
-        torn = { n, href: w.href, name: list === works ? w.file : slug(SEL), t: performance.now(), p: 0, want: 0, hand, done: 0, pull: [0, 0], lean: [0, 0] };
+        torn = { n, href: w.href, name: list === works ? w.file : slug(SEL), t: performance.now(), p: 0, want: 0, hand, auto, done: 0, pull: [0, 0], lean: [0, 0] };
         target = pos; speed = pace = 0;
     };
     const ripping = (now, dt) => {
         if (torn.done) {
             if (now - torn.done > 520 && !torn.gone) { torn.gone = true; location.href = torn.href; }
             return;
+        }
+        // a click tears the very same way as a drag: it is a hand that pulls the sheet away, only a pretend one
+        if (torn.auto) {
+            const q = clamp((now - torn.t - 40) / 540, 0, 1);
+            torn.want = 0.02 + q ** 1.6;
+            torn.pull = [W * 0.6 * torn.want, W * 0.1 * torn.want];
         }
         torn.lean = torn.lean.map((v, i) => v + (torn.pull[i] * (torn.want ? 0.09 : 0) - v) * (1 - Math.exp(-dt / 45)));     // the sheet goes along with the hand
         if (torn.hand) torn.p += (torn.want - torn.p) * (1 - Math.exp(-dt / 45));       // it follows the hand
@@ -534,7 +540,7 @@
         history.replaceState(null, '', list === works ? `#${w.file}` : `#${slug(SEL)}`);
         if (calm) return;
         e.preventDefault();
-        if (!torn) tear(n, w, false);
+        if (!torn) tear(n, w, true, true);
     };
     const mark = (board) => years.querySelectorAll('a').forEach((a) => {
         const on = a.dataset.board === String(board);
@@ -557,7 +563,7 @@
     // you pull, the more the roll turns (up to about four times as far), and a hard pull keeps it spinning for a while
     const pulled = [];                                                      // [time, distance] of the last wheel events
     let kick = 0;                                                           // the speed it goes on at after a hard pull
-    const force = (rate) => (calm ? 1 : 1 + clamp((rate - 0.6) * 0.6, 0, 3));
+    const force = (rate, finger) => (calm ? 1 : finger ? 1 + clamp((rate - 0.2) * 1.2, 0, 4.5) : 1 + clamp((rate - 0.6) * 0.6, 0, 3));
     addEventListener('wheel', (e) => {
         if (e.ctrlKey || !e.deltaY) return;                                 // pinch to zoom
         const d = e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? view : 1);
@@ -581,7 +587,7 @@
         if (e.button || torn || grip) return;
         // a finger on the paper scrolls the page; on the roll it turns it
         const pulls = e.pointerType === 'mouse' || (onRoll(e) && scrollY < 40) || room() <= 2;
-        grip = { id: e.pointerId, x: e.clientX, y: e.clientY, from: e.clientY, t: e.timeStamp, pulls, sheet: e.target.closest?.('.links a'), roll: onRoll(e) };
+        grip = { finger: e.pointerType === 'touch', id: e.pointerId, x: e.clientX, y: e.clientY, from: e.clientY, t: e.timeStamp, pulls, sheet: e.target.closest?.('.links a'), roll: onRoll(e) };
         dragged = false;
         if (pulls) { speed = 0; target = pos; pace = 0; }
     });
@@ -598,19 +604,19 @@
             if (torn && !torn.done) { torn.want = clamp(((grip.roll ? aside : way) - 8) / (W * 0.6), 0.02, 1); torn.pull = [ax, ay]; }
             return;
         }
-        if (!grip.pulls || (!dragged && Math.abs(e.clientY - grip.from) < 7)) return;
+        if (!grip.pulls || (!dragged && Math.abs(e.clientY - grip.from) < (grip.finger ? 3 : 7))) return;   // a finger starts the roll sooner
         if (!dragged) { dragged = true; holder.classList.add('pulling'); }
         const d = e.clientY - grip.y, dt = Math.max(1, e.timeStamp - grip.t);
         grip.y = e.clientY; grip.t = e.timeStamp;
-        const more = d * (calm ? 1 : force(Math.abs(d) / dt));              // a hard, fast pull turns it further than the finger moved
+        const more = d * force(Math.abs(d) / dt, grip.finger);              // a hard, fast pull turns it further than the finger moved
         target = Math.max(least(), target + clamp(more, -H * 6, H * 6)); ease = 0.04;
-        speed = clamp(speed * 0.6 + (more / dt) * 0.4, -5, 5);              // px per ms
+        speed = grip.finger ? clamp(speed * 0.4 + (more / dt) * 0.6, -9, 9) : clamp(speed * 0.6 + (more / dt) * 0.4, -5, 5);   // px per ms; a finger's flick counts for more
     });
     holder.addEventListener('touchmove', (e) => { if (grip && (grip.pulls || grip.tears) && e.cancelable) e.preventDefault(); }, { passive: false });
     const letGo = (e) => {
         if (!grip || e.pointerId !== grip.id) return;
         if (grip.tears && torn && !torn.done) torn.want = torn.want > 0.4 ? 1.02 : 0;  // half torn: it goes on; else it closes again
-        if (e.timeStamp - grip.t > 90 || calm) speed = 0;
+        if (e.timeStamp - grip.t > (grip.finger ? 140 : 90) || calm) speed = 0;
         grip = null;
         holder.classList.remove('pulling');
         setTimeout(() => { dragged = false; }, 0);                          // the click that follows a pull is not a click
@@ -632,7 +638,7 @@
         if (kick && now - wheeled > 90) { speed = kick; kick = 0; }         // the wheel has stopped: a hard spin rolls on
         if (!grip && speed) {
             target += speed * dt;                                           // it rolls on for a while after a pull
-            speed *= Math.exp(-dt / (700 + 600 * clamp(Math.abs(speed) / 3, 0, 1)));   // the harder the pull, the longer it rolls
+            speed *= Math.exp(-dt / (700 + 900 * clamp(Math.abs(speed) / 3, 0, 1)));   // the harder the pull, the longer it rolls
             if (Math.abs(speed) < 0.005) speed = 0;
         }
         if (target < least()) { target = least(); speed = 0; }
