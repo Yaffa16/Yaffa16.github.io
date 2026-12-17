@@ -222,7 +222,7 @@
         stops.push(low);
         stops.forEach((t) => c.lineTo(...near(t)));
         if (rip !== null && low === to) {
-            ragged(to, 0, rip).forEach((q) => c.lineTo(...q));
+            (torn && torn.side ? ragged(to, 1 - rip, 1) : ragged(to, 0, rip)).forEach((q) => c.lineTo(...q));
         } else if (low === to && to > 0) {                                         // the loose end is torn off a little wavy
             const [x, y] = near(to), [fx, fy] = far(to);
             c.bezierCurveTo(x + (fx - x) * 0.35, y + (fy - y) * 0.35 - W * 0.035, x + (fx - x) * 0.7, y + (fy - y) * 0.7 + W * 0.02, fx, fy);
@@ -233,7 +233,7 @@
         c.fillStyle = PAPER; c.fill();
         if (loose || rip) {                                                 // the fibres along the tear catch the light
             c.beginPath();
-            (loose ? ragged(from, 0, torn.p) : ragged(to, 0, rip)).forEach((q) => c.lineTo(...q));
+            (loose ? (torn.side ? ragged(from, 1, 1 - torn.p) : ragged(from, 0, torn.p)) : (torn.side ? ragged(to, 1 - rip, 1) : ragged(to, 0, rip))).forEach((q) => c.lineTo(...q));
             c.strokeStyle = '#c4c4d2'; c.lineWidth = 1.2; c.lineJoin = 'round'; c.stroke();
         }
 
@@ -388,9 +388,10 @@
     const speckle = c.createPattern(grain, 'repeat');
 
     // ---------- the tear ----------
-    const tear = (n, w, hand, auto) => {
+    // side: which end of the perforation gives way first (1: the left end when the hand moves right, 0: the right end when it moves left)
+    const tear = (n, w, hand, auto, side = 0) => {
         // coming back from the project shows the same sheet again
-        torn = { n, href: w.href, name: list === works ? w.file : slug(SEL), t: performance.now(), p: 0, want: 0, hand, auto, done: 0, pull: [0, 0], lean: [0, 0] };
+        torn = { n, href: w.href, name: list === works ? w.file : slug(SEL), t: performance.now(), p: 0, want: 0, hand, auto, side, done: 0, pull: [0, 0], lean: [0, 0] };
         target = pos; speed = pace = 0;
     };
     const ripping = (now, dt) => {
@@ -402,7 +403,7 @@
         if (torn.auto) {
             const q = clamp((now - torn.t - 40) / 540, 0, 1);
             torn.want = 0.02 + q ** 1.6;
-            torn.pull = [W * 0.6 * torn.want, W * 0.1 * torn.want];
+            torn.pull = [(torn.side ? 1 : -1) * W * 0.6 * torn.want, W * 0.1 * torn.want];
         }
         torn.lean = torn.lean.map((v, i) => v + (torn.pull[i] * (torn.want ? 0.09 : 0) - v) * (1 - Math.exp(-dt / 45)));     // the sheet goes along with the hand
         if (torn.hand) torn.p += (torn.want - torn.p) * (1 - Math.exp(-dt / 45));       // it follows the hand
@@ -434,9 +435,10 @@
         const from = over1 * R;
         if (torn) {
             const at1 = Math.max(from + 2, pos - (torn.n + 1) * H), a = near(at1), b = far(at1), p = torn.p;
-            const hx = a[0] + (b[0] - a[0]) * p, hy = a[1] + (b[1] - a[1]) * p;         // up to here it is torn
-            const f = torn.done ? now - torn.done : 0, turn = p * p * 0.2 + f * 0.0004, co = Math.cos(turn), si = Math.sin(turn);
-            const dx = torn.lean[0] * p - f * 0.05, dy = Math.max(0, torn.lean[1]) * p + p * W * 0.012 + f * 0.08 + f * f * 0.002;
+            const s0 = torn.side ? b : a, s1 = torn.side ? a : b, dir = torn.side ? -1 : 1;     // the tear starts at one end and runs to the other
+            const hx = s0[0] + (s1[0] - s0[0]) * p, hy = s0[1] + (s1[1] - s0[1]) * p;   // up to here it is torn
+            const f = torn.done ? now - torn.done : 0, turn = dir * (p * p * 0.2 + f * 0.0004), co = Math.cos(turn), si = Math.sin(turn);
+            const dx = torn.lean[0] * p - dir * f * 0.05, dy = Math.max(0, torn.lean[1]) * p + p * W * 0.012 + f * 0.08 + f * f * 0.002;
             // first what comes off, turning around the last holes that still hold
             M = [co, si, -si, co, hx - co * hx + si * hy + dx, hy - si * hx - co * hy + dy];
             strip(at1, tail, null, true);
@@ -448,7 +450,7 @@
             strip(from, at1, p);
             if (p < 1) {                                                    // the holes that still hold
                 lay2(1, 0, 0, 1, 0, 0);
-                c.setLineDash([4, 4.5]); c.beginPath(); c.moveTo(b[0], b[1]); c.lineTo(hx, hy); ink(2); c.setLineDash([]);
+                c.setLineDash([4, 4.5]); c.beginPath(); c.moveTo(s1[0], s1[1]); c.lineTo(hx, hy); ink(2); c.setLineDash([]);
             }
             [tail, sway, bend] = keep;
         } else strip(from, tail);
@@ -540,7 +542,10 @@
         history.replaceState(null, '', list === works ? `#${w.file}` : `#${slug(SEL)}`);
         if (calm) return;
         e.preventDefault();
-        if (!torn) tear(n, w, true, true);
+        if (!torn) {                                                        // a click: the hand grabs the end nearest to it
+            const box = (e.currentTarget || e.target).getBoundingClientRect?.();
+            tear(n, w, true, true, box && e.detail && e.clientX > box.left + box.width / 2 ? 1 : 0);
+        }
     };
     const mark = (board) => years.querySelectorAll('a').forEach((a) => {
         const on = a.dataset.board === String(board);
@@ -557,7 +562,8 @@
         return y > Y - R * 1.35 && y < Y + R * 1.05 && x > Xb - KX * R - 8 && x < X + KX * R + 8;
     };
     const short = () => target < (gone + 3) * H;
-    const turns = (d, roll) => (d < 0 ? scrollY <= 1 && (roll || room() <= 2) : short() || roll);
+    // scrolling back up at the top rolls the paper back in, wherever the pointer is, as long as there is paper to roll back
+    const turns = (d, roll) => (d < 0 ? scrollY <= 1 && (roll || room() <= 2 || target > least() + 1) : short() || roll);
     let turning = false, began = false, wheeled = -1e9;
     // force: how fast the pull is. Slow scrolling moves the paper exactly as far as you scroll; the harder and faster
     // you pull, the more the roll turns (up to about four times as far), and a hard pull keeps it spinning for a while
@@ -569,6 +575,7 @@
         const d = e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? view : 1);
         if (e.timeStamp - wheeled > 200) turning = began = turns(d, onRoll(e));     // a new movement
         else if (turning) turning = d < 0 || turns(d, onRoll(e));           // enough paper: the page goes on from here
+        else if (!began && d < 0 && turns(d, false)) turning = began = true; // the page has reached the top: the same scroll goes on rolling the paper back
         wheeled = e.timeStamp;
         if (!began) return;
         e.preventDefault();
@@ -598,10 +605,16 @@
         const way = grip.roll ? (aside > Math.abs(ay) * 1.3 ? aside : 0) : Math.hypot(ax, ay);
         if (!dragged && !torn && grip.sheet && way > 8) {
             dragged = true; grip.tears = true; holder.classList.add('pulling');
-            tear(grip.sheet.n, grip.sheet.work, true);
+            // the tear starts at the end the hand pulls towards: pulling right tears from the right end, pulling left from the left end
+            const box = grip.sheet.getBoundingClientRect();
+            tear(grip.sheet.n, grip.sheet.work, true, false, Math.abs(ax) > 3 ? (ax > 0 ? 1 : 0) : (grip.x > box.left + box.width / 2 ? 1 : 0));
         }
         if (grip.tears) {
-            if (torn && !torn.done) { torn.want = clamp(((grip.roll ? aside : way) - 8) / (W * 0.6), 0.02, 1); torn.pull = [ax, ay]; }
+            if (torn && !torn.done) {                                          // one swipe is enough: once the hand has gone a little way, it tears right through
+                const far = grip.roll ? aside : way;
+                if (torn.want < 1) torn.want = far > 34 ? 1.02 : clamp((far - 8) / 40, 0.02, 0.6);
+                torn.pull = [ax, ay];
+            }
             return;
         }
         if (!grip.pulls || (!dragged && Math.abs(e.clientY - grip.from) < (grip.finger ? 3 : 7))) return;   // a finger starts the roll sooner
@@ -615,7 +628,7 @@
     holder.addEventListener('touchmove', (e) => { if (grip && (grip.pulls || grip.tears) && e.cancelable) e.preventDefault(); }, { passive: false });
     const letGo = (e) => {
         if (!grip || e.pointerId !== grip.id) return;
-        if (grip.tears && torn && !torn.done) torn.want = torn.want > 0.4 ? 1.02 : 0;  // half torn: it goes on; else it closes again
+        if (grip.tears && torn && !torn.done) torn.want = torn.want > 0.2 ? 1.02 : 0;  // started: it goes on and tears right through; else it closes again
         if (e.timeStamp - grip.t > (grip.finger ? 140 : 90) || calm) speed = 0;
         grip = null;
         holder.classList.remove('pulling');

@@ -152,10 +152,11 @@ iframe { max-width: 100%; border: 0; }
     right: 0;
     bottom: 0;
     height: 76px;
-    background: var(--paper);
     z-index: 5;
+    pointer-events: none;            /* no white bar: the page shows through, and only the links can be clicked */
 }
-body:has(.foot) { padding-bottom: 96px; }
+.foot a { pointer-events: auto; }
+body:has(.foot) { padding-bottom: 80px; }
 .motto {
     position: absolute;
     left: var(--edge);
