@@ -137,9 +137,10 @@
     // ---------- world ----------
     const engine = Engine.create({ gravity: { y: GRAVITY } });
     const T = 100;
+    const E = 5;                                                     // the edge of the world is a few pixels inside the screen, so nothing is ever cut off by it
     const walls = [0, 1, 2, 3].map(() => Bodies.rectangle(0, 0, 1, 1, { isStatic: true, friction: 0.6 }));
     const placeWalls = () => {
-        [[W / 2, H + T / 2, W * 3, T], [-T / 2, H / 2, T, H * 4], [W + T / 2, H / 2, T, H * 4], [W / 2, -T / 2, W * 3, T]]
+        [[W / 2, H - E + T / 2, W * 3, T], [E - T / 2, H / 2, T, H * 4], [W - E + T / 2, H / 2, T, H * 4], [W / 2, E - T / 2, W * 3, T]]
             .forEach(([x, y, w, h], i) => {
                 Body.setPosition(walls[i], { x, y });
                 Body.setVertices(walls[i], Bodies.rectangle(x, y, w, h).vertices);
@@ -152,7 +153,7 @@
     const keepIn = () => bodies.forEach((b) => {
         if (frozen.has(b)) return;
         const hw = b.thing.w / 2, hh = b.thing.h / 2, { x, y } = b.position;
-        const nx = clamp(x, hw, Math.max(hw, W - hw)), ny = clamp(y, hh, Math.max(hh, H - hh));
+        const nx = clamp(x, E + hw, Math.max(E + hw, W - E - hw)), ny = clamp(y, E + hh, Math.max(E + hh, H - E - hh));
         if (nx !== x || ny !== y) { Body.setPosition(b, { x: nx, y: ny }); Body.setVelocity(b, { x: 0, y: 0 }); }
     });
 
@@ -165,6 +166,8 @@
             friction:    heavy ? 0.4 : 0.15,
             frictionAir: heavy ? 0.01 : 0.004,
             density:     heavy ? 0.0025 : 0.001,
+            // the words still on the page are print, not objects: a word that lets go falls past them instead of being shoved around by the ones it overlaps
+            collisionFilter: { category: 0x0002, mask: 0xFFFD },
         });
         b.thing = t;
         Body.setStatic(b, true);
@@ -179,6 +182,7 @@
     const release = (b, push) => {
         if (!frozen.has(b)) return;
         frozen.delete(b);
+        b.collisionFilter.category = 0x0001;            // from now on it is a real thing: the floor, the walls and the other fallen words stop it
         Body.setStatic(b, false);
         Body.setVelocity(b, push || { x: 0, y: 0 });
         Body.setAngularVelocity(b, push ? rand(-0.07, 0.07) : 0);
