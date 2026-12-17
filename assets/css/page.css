@@ -13,6 +13,9 @@
        lighter, softer shadows, and more colour (not less) */
     --pastel: brightness(1.16) contrast(.86) saturate(1.45);
 }
+/* on phones the titles and small links use the same Helvetica as the words on the landing page */
+@media (max-width: 759px), (max-width: 1023px) and (orientation: portrait) { :root { --comic: var(--helv); } }
+
 
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 

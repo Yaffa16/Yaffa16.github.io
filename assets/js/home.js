@@ -118,7 +118,7 @@
     });
 
     document.querySelectorAll('.extras a').forEach((el) => {
-        const font = `400 12px ${COMIC}`;
+        const font = `400 12px ${layout === 'narrow' ? HELV : COMIC}`;
         const label = el.textContent.trim();
         const tw = widthOf(font, label);
         things.push({ kind: 'extra', label, font, size: 12, tw, w: tw + 2, h: 15, ...centerOf(el), angle: cssAngle(el), href: el.getAttribute('href') });

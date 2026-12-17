@@ -86,6 +86,9 @@ a:hover .weird { text-decoration: underline; text-decoration-thickness: 3px; tex
     font-family: "Comic Sans MS", "Comic Sans", "Chalkboard SE", "Chalkboard", "Marker Felt", cursive;
     font-size: 12px;
 }
+@media (max-width: 759px), (max-width: 1023px) and (orientation: portrait) {
+    .extras { font-family: Helvetica, Arial, sans-serif; }
+}
 .extras a {
     position: absolute;
     color: var(--blue);

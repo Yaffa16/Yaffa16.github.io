@@ -27,6 +27,11 @@
     let c      = canvas.getContext('2d');
     const calm   = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+    // the lettering on the roll: handwriting on big screens, the landing page's Helvetica on phones
+    const family = () => matchMedia('(max-width: 759px), (max-width: 1023px) and (orientation: portrait)').matches
+        ? 'Helvetica, Arial, sans-serif'
+        : '"Comic Sans MS", "Comic Sans", "Chalkboard SE", Chalkboard, "Marker Felt", cursive';
+
     const mod = (a, n) => ((a % n) + n) % n;
     const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
     const fromRoot = (path) => (/^(https?:)?\/\//.test(path) ? path : '../' + String(path).replace(/^\/+/, ''));
@@ -129,7 +134,7 @@
         // the name, on one or two lines
         g.scale(dpr, dpr);
         const size = clamp(W * 0.075, 11, 27);
-        const font = (z) => { g.font = `700 ${z}px "Comic Sans MS", "Comic Sans", "Chalkboard SE", Chalkboard, "Marker Felt", cursive`; };
+        const font = (z) => { g.font = `700 ${z}px ${family()}`; };
         font(size);
         g.fillStyle = BLUE; g.textAlign = 'center'; g.textBaseline = 'middle';
         const room = W * 0.9, words = w.title.split(' ');
@@ -326,7 +331,7 @@
         c.fillStyle = shade1(0, 0, long, tall1 * 1.2, [[0, 'rgba(255,255,255,.55)'], [0.25, 'rgba(255,255,255,0)'], [0.5, 'rgba(255,255,255,.5)'], [0.72, 'rgba(110,115,128,.1)'], [1, 'rgba(110,115,128,.26)']]); c.fill();
         card(0, 0, 0.9); c.strokeStyle = shade1(0, 0, long * 0.5, tall1, [[0, '#ffffff'], [0.4, '#e6e8eb'], [0.75, '#7b7f89'], [1, '#9b9fa9']]); c.lineWidth = 1.5; c.stroke();
         screw(long * 0.1, tall1 * 0.5, FULL * 0.052, 0.35); screw(long * 0.9, tall1 * 0.5, FULL * 0.052, 1.05);
-        c.font = `700 ${tall1 * 0.62}px "Comic Sans MS", "Comic Sans", "Chalkboard SE", Chalkboard, "Marker Felt", cursive`;
+        c.font = `700 ${tall1 * 0.62}px ${family()}`;
         c.textAlign = 'center'; c.textBaseline = 'middle';
         const tx = long * 0.5, ty = tall1 * 0.54;
         c.fillStyle = 'rgba(255, 255, 255, .95)'; c.fillText(year, tx + 0.9, ty + 1.2);
