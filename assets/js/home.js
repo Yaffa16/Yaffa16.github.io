@@ -18,7 +18,6 @@
     // ---------- falling by itself (in milliseconds) ----------
     const FIRST_FALL = 5000;            // how long the page stays neat, before the first word lets go
     const NEXT_FALL  = [400, 900];      // the pause between one word letting go and the next
-    const TREMBLE    = 700;             // how long a word shakes before it lets go
 
     const PAPER = '#fff';
     const INK   = '#000';
@@ -140,7 +139,7 @@
     const T = 100;
     const walls = [0, 1, 2, 3].map(() => Bodies.rectangle(0, 0, 1, 1, { isStatic: true, friction: 0.6 }));
     const placeWalls = () => {
-        [[W / 2, H + T / 2, W * 3, T], [-T / 2, H / 2, T, H * 4], [W + T / 2, H / 2, T, H * 4], [W / 2, -H - T, W * 3, T]]
+        [[W / 2, H + T / 2, W * 3, T], [-T / 2, H / 2, T, H * 4], [W + T / 2, H / 2, T, H * 4], [W / 2, -T / 2, W * 3, T]]
             .forEach(([x, y, w, h], i) => {
                 Body.setPosition(walls[i], { x, y });
                 Body.setVertices(walls[i], Bodies.rectangle(x, y, w, h).vertices);
@@ -148,6 +147,14 @@
     };
     placeWalls();
     Composite.add(engine.world, walls);
+
+    // nothing may leave the screen: whatever ends up outside (a smaller window, a very hard throw) is put back inside
+    const keepIn = () => bodies.forEach((b) => {
+        if (frozen.has(b)) return;
+        const hw = b.thing.w / 2, hh = b.thing.h / 2, { x, y } = b.position;
+        const nx = clamp(x, hw, Math.max(hw, W - hw)), ny = clamp(y, hh, Math.max(hh, H - hh));
+        if (nx !== x || ny !== y) { Body.setPosition(b, { x: nx, y: ny }); Body.setVelocity(b, { x: 0, y: 0 }); }
+    });
 
     const frozen = new Set();
     const bodies = things.map((t) => {
@@ -256,6 +263,7 @@
         if (nowLayout !== layout) { location.reload(); return; }
         sizeCanvas();
         placeWalls();
+        keepIn();
     });
 
     // ---------- falling by itself ----------
@@ -264,28 +272,17 @@
     const queue = calm ? [] : bodies.filter((b) => b.thing.kind === 'word' || b.thing.kind === 'blink')
         .map((b) => [Math.random(), b]).sort((a, b) => a[0] - b[0]).map((x) => x[1]).concat(photoBody);
     let wait = FIRST_FALL;
-    let tired = null;                   // the one that is trembling now
-    let shake = 0;
-
+    // a word simply lets go and falls with gravity: no shaking, no tilting first
     const tire = (dt) => {
-        if (tired) {
-            shake += dt;
-            if (!frozen.has(tired)) tired = null;                     // a visitor was faster
-            else if (shake >= TREMBLE) {
-                release(tired, { x: rand(-0.8, 0.8), y: 0 });
-                tired = null;
-            }
-            return;
-        }
         while (queue.length && !frozen.has(queue[0])) queue.shift();
         if (!queue.length || downAt) return;                          // don't drop things while someone is pressing
         wait -= dt;
         if (wait > 0) return;
         if (queue[0] === hovered) { if (queue.length > 1) queue.push(queue.shift()); wait = 300; return; }   // about to be clicked: take another
-        tired = queue.shift();
-        shake = 0;
+        release(queue.shift());
         wait = rand(...NEXT_FALL);
     };
+
 
     // ---------- drawing ----------
     const BLINK = [[1, 1, 1], [0, 1, 1], [0, 0, 1], [0, 0, 0], [1, 0, 0], [1, 1, 0]];
@@ -311,7 +308,7 @@
         const isHover = b === hovered;
         ctx.save();
         ctx.translate(b.position.x, b.position.y);
-        ctx.rotate(b.angle + (b === tired ? Math.sin(shake / 22) * 0.05 * (shake / TREMBLE) : 0));
+        ctx.rotate(b.angle);
 
         if (t.kind === 'photo') {
             if (photoImg.complete && photoImg.naturalWidth) ctx.drawImage(photoDraw, -t.w / 2, -t.h / 2, t.w, t.h);
@@ -338,6 +335,7 @@
         tire(dt);
         last = now;
         Engine.update(engine, STEP);
+        keepIn();
 
         ctx.fillStyle = PAPER;
         ctx.fillRect(0, 0, W, H);

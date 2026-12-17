@@ -2,13 +2,15 @@
 //  YOUR PROJECTS — the works page is built from this list.
 // ============================================================
 //
-//  To add a project:
-//    1. Copy work/_template.html to work/<year>/<file>.html and fill it in.
-//    2. Put its picture at work/<year>/<file>.jpg
-//       (or a smaller copy at assets/wide/<file>.jpg — used first if it exists).
-//    3. Add one line below, in the year it belongs to. That's it:
-//       the works page prints it on the paper with the others, and adds
-//       a link to the list of years if that year isn't there yet.
+//  To add a project, the easy way:   python3 add.py project
+//    It writes content/projects/<file>.md (the text of the project's page), puts the
+//    picture at work/<year>/<file>.jpg, and adds the line below for you.
+//
+//  By hand: copy content/projects/_template.md to content/projects/<file>.md, put the picture at
+//    work/<year>/<file>.jpg (or a smaller copy at assets/wide/<file>.jpg — used first if it exists),
+//    and add one line below, in the year it belongs to, with  link: 'work/project.html?p=<file>'.
+//    The works page prints it on the paper with the others, and adds a link to the
+//    list of years if that year isn't there yet.
 //
 //  Each line:
 //    year   the year it was made / shown                      (required)
@@ -17,7 +19,7 @@
 //    date   'YYYY-MM' if you know the month, e.g. '2025-11'   (optional)
 //    until  'YYYY-MM' if it ran over several months           (optional)
 //    image  a different picture, path from the site root      (optional)
-//    link   a different page, path from the site root or a full https:// address (optional)
+//    link   the page to open: for new projects  'work/project.html?p=<file>'  (older ones open work/<year>/<file>.html)
 //    selected  true to show it under "selected works" too       (optional)
 //
 //  Within a year, projects show in the order they're listed here.

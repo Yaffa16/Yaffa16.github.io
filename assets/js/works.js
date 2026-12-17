@@ -600,10 +600,13 @@
     });
     addEventListener('pointermove', (e) => {
         if (!grip || e.pointerId !== grip.id) return;
-        // a drag on the hanging paper tears it, whichever way; on the round roll only a drag to the side does
+        // Cutting is a movement to the SIDE, across the paper; up and down only moves the paper. So a drag that is mostly sideways
+        // cuts, and one that goes up or down first is a scroll for the whole of that touch and can never turn into a cut.
         const ax = e.clientX - grip.x, ay = e.clientY - grip.from, aside = Math.abs(ax);
-        const way = grip.roll ? (aside > Math.abs(ay) * 1.3 ? aside : 0) : Math.hypot(ax, ay);
-        if (!dragged && !torn && grip.sheet && way > 8) {
+        const sideways = aside > Math.abs(ay) * 2;
+        const way = sideways ? aside : 0;
+        if (!torn && !grip.tears && Math.abs(ay) > 12 && !sideways) grip.noCut = true;
+        if (!dragged && !torn && grip.sheet && !grip.noCut && way > 16) {
             dragged = true; grip.tears = true; holder.classList.add('pulling');
             // the tear starts at the end the hand pulls towards: pulling right tears from the right end, pulling left from the left end
             const box = grip.sheet.getBoundingClientRect();
@@ -611,7 +614,7 @@
         }
         if (grip.tears) {
             if (torn && !torn.done) {                                          // one swipe is enough: once the hand has gone a little way, it tears right through
-                const far = grip.roll ? aside : way;
+                const far = aside;
                 if (torn.want < 1) torn.want = far > 34 ? 1.02 : clamp((far - 8) / 40, 0.02, 0.6);
                 torn.pull = [ax, ay];
             }

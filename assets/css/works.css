@@ -25,8 +25,10 @@ body:has(.foot) { padding-bottom: 0; }
 
 /* ---------- the roll: drawn by works.js, with a real link lying on every sheet ---------- */
 .holder { position: relative; margin-top: 14px; background: var(--paper); overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
-.holder.pulling, .holder.pulling * { cursor: grabbing; }
+.holder.pulling { cursor: grabbing; }
 .roll { position: absolute; top: 0; left: 0; width: 100%; }
+/* over a sheet the pointer is a pair of scissors: cutting is a movement to the side */
+.links a { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Ctext x='3' y='24' font-size='24'%3E%E2%9C%82%3C/text%3E%3C/svg%3E") 16 16, ew-resize; }
 .links a { position: absolute; top: 0; left: 0; transform-origin: 0 0; -webkit-user-drag: none; -webkit-tap-highlight-color: transparent; }
 
 @media (max-width: 720px) {
