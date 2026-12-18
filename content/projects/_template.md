@@ -1,6 +1,4 @@
----
-year: 2026
----
+<!-- year: 2026 -->
 # PROJECT TITLE
 
 **WHERE, WITH WHOM, YEAR**

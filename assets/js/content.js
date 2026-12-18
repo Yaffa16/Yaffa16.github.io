@@ -13,6 +13,7 @@
 //   ![what it shows](clip.mp4 "loop")        a video that plays by itself, muted, in a loop
 //   ---                     a thin line
 //   <!-- a note to yourself, not shown on the page -->
+//   <!-- title: CV -->        a note like this sets the browser tab's title (a project's  <!-- year: 2026 -->  says where its pictures are)
 //   Real HTML works too (for example an <iframe> for an embedded video, on a line of its own).
 (() => {
     'use strict';
@@ -61,8 +62,11 @@
 
     // ---------- the page ----------
     const read = (text) => {
-        let lines = text.replace(/\r\n?/g, '\n').replace(/^\uFEFF/, '').replace(/<!--[\s\S]*?-->/g, '').split('\n');   // <!-- notes to yourself --> are not shown
+        text = text.replace(/\r\n?/g, '\n').replace(/^\uFEFF/, '');
         const meta = {};
+        // a few settings can sit in notes at the top:  <!-- title: CV -->   <!-- year: 2026 -->   (they are not shown on the page)
+        text.replace(/<!--\s*([\w-]+)\s*:\s*([^>]*?)\s*-->/g, (_, k, v) => { meta[k.toLowerCase()] = v; return ''; });
+        let lines = text.replace(/<!--[\s\S]*?-->/g, '').split('\n');   // <!-- notes to yourself --> are not shown
         if (lines[0] && lines[0].trim() === '---') {                       // a few settings at the top, between two --- lines
             const end = lines.findIndex((l, i) => i > 0 && l.trim() === '---');
             if (end > 0) {

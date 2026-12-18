@@ -1,6 +1,4 @@
----
-title: CV
----
+<!-- title: CV -->
 # Curriculum Vitae
 
 **Yasha Jain**

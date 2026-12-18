@@ -10,6 +10,7 @@
 
     const SEL    = 'selected works';
     const BLUE   = '#00f';
+    const INK    = '#1328f0';           // the blue of the printed names
     const PAPER  = '#f3f3f7';           // a little darker than the page, so it shows without outlines
     const SIDE   = '#e3e3ea';           // the side of the roll
     const DARK   = '#a3a3b1';           // inside the hole
@@ -107,15 +108,18 @@
     };
 
     // ---------- printing a project on its sheet ----------
-    // the same bright pastel as the other pictures on the site (--pastel in page.css)
-    const pastel = (g, x, y, w, h) => {
+    // The pictures are printed on the paper: full, lively ink colour, but the whites are the white of the paper (like multiply),
+    // the blacks are ink black, and a fine grain shows the print.
+    const printed = (g, x, y, w, h) => {
         try {
-            const d = g.getImageData(x, y, w, h), p = d.data;
+            const d = g.getImageData(x, y, w, h), p = d.data, [pr, pg, pb] = [243, 243, 247];
             for (let i = 0; i < p.length; i += 4) {
-                const f = (v) => (Math.min(255, v * 1.16) - 127.5) * 0.86 + 127.5;
-                const r = f(p[i]), gr = f(p[i + 1]), b = f(p[i + 2]);
-                const l = (0.213 * r + 0.715 * gr + 0.072 * b) * -0.45;
-                p[i] = r * 1.45 + l; p[i + 1] = gr * 1.45 + l; p[i + 2] = b * 1.45 + l;
+                let r = p[i] / 255, gr = p[i + 1] / 255, b = p[i + 2] / 255;
+                const l = 0.213 * r + 0.715 * gr + 0.072 * b;
+                r = l + (r - l) * 1.3; gr = l + (gr - l) * 1.3; b = l + (b - l) * 1.3;           // lively colour
+                const grain = (Math.random() - 0.5) * 0.05;
+                const ink = (v) => Math.min(1, Math.max(0.03, v * 1.08 + grain));
+                p[i] = pr * ink(r); p[i + 1] = pg * ink(gr); p[i + 2] = pb * ink(b);
             }
             g.putImageData(d, x, y);
         } catch (e) { /* opened straight from the folder: the picture keeps its own colours */ }
@@ -129,14 +133,14 @@
         if (w.img) {
             const { naturalWidth: iw, naturalHeight: ih } = w.img, k = Math.max(pw / iw, ph / ih);
             g.drawImage(w.img, (iw - pw / k) / 2, (ih - ph / k) / 2, pw / k, ph / k, m, mt, pw, ph);
-            pastel(g, m, mt, pw, ph);
+            printed(g, m, mt, pw, ph);
         }
         // the name, on one or two lines
         g.scale(dpr, dpr);
         const size = clamp(W * 0.075, 11, 27);
         const font = (z) => { g.font = `700 ${z}px ${family()}`; };
         font(size);
-        g.fillStyle = BLUE; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillStyle = INK; g.textAlign = 'center'; g.textBaseline = 'middle';
         const room = W * 0.9, words = w.title.split(' ');
         let lines = [w.title];
         if (g.measureText(w.title).width > room) {

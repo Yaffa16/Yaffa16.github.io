@@ -263,7 +263,7 @@
         }
     };
 
-    canvas.addEventListener('mousedown', (e) => { downAt = toStage(e.clientX, e.clientY); });
+    canvas.addEventListener('mousedown', (e) => { downAt = Object.assign(toStage(e.clientX, e.clientY), { t: performance.now() }); });
     canvas.addEventListener('mouseup', (e) => onUp(e.clientX, e.clientY, CLICK_SLOP));
     canvas.addEventListener('mousemove', (e) => {
         const p = toStage(e.clientX, e.clientY);
@@ -275,9 +275,10 @@
     canvas.addEventListener('mouseleave', () => { hovered = null; });
     canvas.addEventListener('touchstart', (e) => {
         const t = e.changedTouches[0];
-        if (t) downAt = toStage(t.clientX, t.clientY);
+        if (t) downAt = Object.assign(toStage(t.clientX, t.clientY), { t: performance.now() });
     }, { passive: true });
     canvas.addEventListener('touchmove', () => pullLoose(CLICK_SLOP * 4), { passive: true });
+    canvas.addEventListener('touchcancel', () => { downAt = null; }, { passive: true });   // a touch that turned into a scroll must not hold the words up for ever
     canvas.addEventListener('touchend', (e) => {
         const t = e.changedTouches[0];
         if (t) onUp(t.clientX, t.clientY, CLICK_SLOP * 4);
@@ -292,14 +293,14 @@
     });
 
     // ---------- falling by itself ----------
-    // the footer words stay where they are, and nothing falls for visitors who ask for less motion
-    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const queue = calm ? [] : bodies.filter((b) => b.thing.kind === 'word' || b.thing.kind === 'blink')
+    // the footer words stay where they are
+    const queue = bodies.filter((b) => b.thing.kind === 'word' || b.thing.kind === 'blink')
         .map((b) => [Math.random(), b]).sort((a, b) => a[0] - b[0]).map((x) => x[1]).concat(photoBody);
     let wait = FIRST_FALL;
     // a word simply lets go and falls with gravity: no shaking, no tilting first
     const tire = (dt) => {
         while (queue.length && !frozen.has(queue[0])) queue.shift();
+        if (downAt && performance.now() - (downAt.t || 0) > 1500) downAt = null;   // a press that never ended (a phone, a scroll) is not a press any more
         if (!queue.length || downAt) return;                          // don't drop things while someone is pressing
         wait -= dt;
         if (wait > 0) return;
