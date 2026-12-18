@@ -160,6 +160,23 @@
             g.fillText(t, W / 2, y);
             if (hover === w) g.fillRect(W / 2 - g.measureText(t).width / 2, y + z * 0.5, g.measureText(t).width, 2);
         });
+        // the paper's own tooth shows through the ink: a fine grain over picture and name
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        g.globalCompositeOperation = 'multiply';
+        g.fillStyle = tooth(g); g.fillRect(0, 0, s.width, s.height);
+        g.globalCompositeOperation = 'source-over';
+    };
+    let toothPat = null;
+    const tooth = (g) => {                                                // one small tile of paper grain, made once
+        if (toothPat) return toothPat;
+        const t = document.createElement('canvas'); t.width = t.height = 160;
+        const q = t.getContext('2d'), d = q.createImageData(160, 160);
+        for (let i = 0; i < d.data.length; i += 4) {
+            const v = 255 - Math.pow(Math.random(), 2.2) * 58;           // mostly light, now and then a darker speck of fibre
+            d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255;
+        }
+        q.putImageData(d, 0, 0);
+        return (toothPat = g.createPattern(t, 'repeat'));
     };
     works.forEach((w) => {
         const img = new Image(), left = [...w.pics];
