@@ -11,8 +11,8 @@
     const SEL    = 'selected works';
     const BLUE   = '#00f';
     const INK    = '#1328f0';           // the blue of the printed names
-    const PAPER  = '#f3f3f7';           // a little darker than the page, so it shows without outlines
-    const SIDE   = '#e3e3ea';           // the side of the roll
+    const PAPER  = '#ffffff';           // the paper is white; only the pictures are printed
+    const SIDE   = '#f2f2f6';           // the side of the roll
     const DARK   = '#a3a3b1';           // inside the hole
     const SHADE  = '#cfcfd9';           // its underside
         // the roll is seen from an angle: its round side is KX as wide as it is high, and tilted by KY
@@ -112,7 +112,7 @@
     // the blacks are ink black, and a fine grain shows the print.
     const printed = (g, x, y, w, h) => {
         try {
-            const d = g.getImageData(x, y, w, h), p = d.data, [pr, pg, pb] = [243, 243, 247];
+            const d = g.getImageData(x, y, w, h), p = d.data, [pr, pg, pb] = [255, 255, 255];
             for (let i = 0; i < p.length; i += 4) {
                 let r = p[i] / 255, gr = p[i + 1] / 255, b = p[i + 2] / 255;
                 const l = 0.213 * r + 0.715 * gr + 0.072 * b;
@@ -160,10 +160,10 @@
             g.fillText(t, W / 2, y);
             if (hover === w) g.fillRect(W / 2 - g.measureText(t).width / 2, y + z * 0.5, g.measureText(t).width, 2);
         });
-        // the paper's own tooth shows through the ink: a fine grain over picture and name
+        // the paper's own tooth shows through the ink, on the picture only
         g.setTransform(1, 0, 0, 1, 0, 0);
         g.globalCompositeOperation = 'multiply';
-        g.fillStyle = tooth(g); g.fillRect(0, 0, s.width, s.height);
+        if (w.img) { g.fillStyle = tooth(g); g.fillRect(m, mt, pw, ph); }
         g.globalCompositeOperation = 'source-over';
     };
     let toothPat = null;
@@ -172,7 +172,7 @@
         const t = document.createElement('canvas'); t.width = t.height = 160;
         const q = t.getContext('2d'), d = q.createImageData(160, 160);
         for (let i = 0; i < d.data.length; i += 4) {
-            const v = 255 - Math.pow(Math.random(), 2.2) * 58;           // mostly light, now and then a darker speck of fibre
+            const v = 255 - Math.pow(Math.random(), 2.2) * 34;           // mostly light, now and then a darker speck of fibre
             d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255;
         }
         q.putImageData(d, 0, 0);
@@ -489,7 +489,6 @@
         c.restore();
         c.setTransform(1, 0, 0, 1, 0, 0);
         c.globalCompositeOperation = 'source-atop';
-        c.fillStyle = speckle; c.fillRect(0, 0, canvas.width, canvas.height);
         // the holder: its plate behind the roll, its arm in front
         if (O < Y + FULL * 1.5) {
             const y = Math.round(-O * dpr);
@@ -561,8 +560,7 @@
         if (dragged) { e.preventDefault(); return; }
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;       // new tab, as usual
         history.replaceState(null, '', list === works ? `#${w.file}` : `#${slug(SEL)}`);
-        if (calm) return;
-        e.preventDefault();
+        e.preventDefault();                                                 // a click always tears first, then opens
         if (!torn) {                                                        // a click: the hand grabs the end nearest to it
             const box = (e.currentTarget || e.target).getBoundingClientRect?.();
             tear(n, w, true, true, box && e.detail && e.clientX > box.left + box.width / 2 ? 1 : 0);
