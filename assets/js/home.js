@@ -64,9 +64,10 @@
         const tw = widthOf(font, label);
         const m = el.getCTM();
         things.push({
-            kind: label.startsWith('>') ? 'blink' : 'word',
+            kind: /^[>!]/.test(label) ? 'blink' : 'word',
             label, font, size, tw,
-            core: label.replace(/[>\s]+/g, ' ').trim(),
+            core: label.replace(/[>!\s]+/g, ' ').trim(),
+            mark: label[0],
             w: tw + size * 0.4,
             h: size * 1.02,
             ...centerOf(el),
@@ -316,7 +317,7 @@
 
     const drawBlink = (t) => {
         const step = BLINK[Math.floor((performance.now() % 800) / (800 / 6))];
-        const parts = ['>', '>', '>', ` ${t.core} `, '>', '>', '>'];
+        const parts = [t.mark, t.mark, t.mark, ` ${t.core} `, t.mark, t.mark, t.mark];
         const alpha = [step[0], step[1], step[2], 1, step[0], step[1], step[2]];
         ctx.textAlign = 'left';
         let x = -t.tw / 2;
