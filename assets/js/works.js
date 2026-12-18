@@ -108,18 +108,16 @@
     };
 
     // ---------- printing a project on its sheet ----------
-    // The pictures are printed on the paper: full, lively ink colour, but the whites are the white of the paper (like multiply),
-    // the blacks are ink black, and a fine grain shows the print.
-    const printed = (g, x, y, w, h) => {
+    // the pictures: the same bright pastel as the other pictures on the site (--pastel in page.css)
+    const pastel = (g, x, y, w, h) => {
         try {
-            const d = g.getImageData(x, y, w, h), p = d.data, [pr, pg, pb] = [255, 255, 255];
+            const d = g.getImageData(x, y, w, h), p = d.data;
             for (let i = 0; i < p.length; i += 4) {
-                let r = p[i] / 255, gr = p[i + 1] / 255, b = p[i + 2] / 255;
-                const l = 0.213 * r + 0.715 * gr + 0.072 * b;
-                r = l + (r - l) * 1.3; gr = l + (gr - l) * 1.3; b = l + (b - l) * 1.3;           // lively colour
-                const grain = (Math.random() - 0.5) * 0.05;
-                const ink = (v) => Math.min(1, Math.max(0.03, v * 1.08 + grain));
-                p[i] = pr * ink(r); p[i + 1] = pg * ink(gr); p[i + 2] = pb * ink(b);
+                const f = (v) => (Math.min(255, v * 1.16) - 127.5) * 0.86 + 127.5;
+                const r = f(p[i]), gr = f(p[i + 1]), b = f(p[i + 2]);
+                const l = (0.213 * r + 0.715 * gr + 0.072 * b) * -0.45;
+                const n = (Math.random() - 0.5) * 34;                    // the grain of the print, on the picture only
+                p[i] = r * 1.45 + l + n; p[i + 1] = gr * 1.45 + l + n; p[i + 2] = b * 1.45 + l + n;
             }
             g.putImageData(d, x, y);
         } catch (e) { /* opened straight from the folder: the picture keeps its own colours */ }
@@ -133,7 +131,7 @@
         if (w.img) {
             const { naturalWidth: iw, naturalHeight: ih } = w.img, k = Math.max(pw / iw, ph / ih);
             g.drawImage(w.img, (iw - pw / k) / 2, (ih - ph / k) / 2, pw / k, ph / k, m, mt, pw, ph);
-            printed(g, m, mt, pw, ph);
+            pastel(g, m, mt, pw, ph);
         }
         // the name, on one or two lines
         g.scale(dpr, dpr);
@@ -172,7 +170,7 @@
         const t = document.createElement('canvas'); t.width = t.height = 160;
         const q = t.getContext('2d'), d = q.createImageData(160, 160);
         for (let i = 0; i < d.data.length; i += 4) {
-            const v = 255 - Math.pow(Math.random(), 2.2) * 34;           // mostly light, now and then a darker speck of fibre
+            const v = 255 - Math.pow(Math.random(), 2.2) * 52;           // mostly light, now and then a darker speck of fibre
             d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255;
         }
         q.putImageData(d, 0, 0);
